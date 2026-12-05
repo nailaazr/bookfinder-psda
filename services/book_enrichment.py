@@ -6,6 +6,7 @@ dengan status (found / not_found / error) supaya tidak request ulang setiap hala
 Prefetch semua buku sekali jalan:  python -m services.book_enrichment
 """
 import json
+import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -48,6 +49,9 @@ def _needs_fetch(rec, retry_errors=False):
 def _fetch(book):
     rec = lookup_book(book.get("isbn"), book.get("title"), book.get("author"))
     rec["fetched_at"] = time.time()
+    if rec.get("error"):
+        # pesan error dari requests bisa memuat URL beserta API key: samarkan
+        rec["error"] = re.sub(r"key=[^&\s]+", "key=***", rec["error"])
     return rec
 
 
@@ -70,11 +74,27 @@ def get_metadata(book):
 
 
 if __name__ == "__main__":
+    from collections import Counter
+
     from services import google_books
     from utils.data_loader import load_records
 
-    google_books.REQUEST_DELAY = 1.0  # sekitar 1 request per detik, di bawah batas Google
+    # Perlambat: sekitar 1 request per detik supaya tidak kena batas kecepatan Google
+    original_search = google_books._search
+
+    def slow_search(q, timeout):
+        time.sleep(1.0)
+        return original_search(q, timeout)
+
+    google_books._search = slow_search
+
     records = load_records()
     for start in range(0, len(records), 20):
         get_many(records[start:start + 20], max_workers=1, retry_errors=True)
         print(f"{min(start + 20, len(records))}/{len(records)} buku diproses")
+
+    cache = _load()
+    print("Ringkasan status:", dict(Counter(rec.get("status") for rec in cache.values())))
+    errors = [rec["error"] for rec in cache.values() if rec.get("status") == "error"]
+    if errors:
+        print("Contoh error:", errors[0])
