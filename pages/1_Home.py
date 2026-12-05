@@ -83,6 +83,7 @@ def histogram(column, color, x_title):
 
 def open_details(book_id):
     st.session_state["open_book"] = book_id
+    st.session_state["detail_origin"] = "home"   # catat: dibuka dari Home
     st.switch_page("pages/2_Library.py")
 
 
