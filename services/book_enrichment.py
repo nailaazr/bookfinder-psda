@@ -37,10 +37,12 @@ def _save():
         pass  # filesystem read-only: cache tetap hidup di memori
 
 
-def _needs_fetch(rec):
+def _needs_fetch(rec, retry_errors=False):
     if rec is None:
         return True
-    return rec.get("status") == "error" and time.time() - rec.get("fetched_at", 0) > RETRY_ERROR_AFTER
+    if rec.get("status") != "error":
+        return False
+    return retry_errors or time.time() - rec.get("fetched_at", 0) > RETRY_ERROR_AFTER
 
 
 def _fetch(book):
@@ -49,9 +51,9 @@ def _fetch(book):
     return rec
 
 
-def get_many(books, max_workers=12):
+def get_many(books, max_workers=12, retry_errors=False):
     cache = _load()
-    todo = [b for b in books if _needs_fetch(cache.get(b["book_id"]))]
+    todo = [b for b in books if _needs_fetch(cache.get(b["book_id"]), retry_errors)]
     if todo:
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             results = list(pool.map(_fetch, todo))
@@ -68,9 +70,11 @@ def get_metadata(book):
 
 
 if __name__ == "__main__":
+    from services import google_books
     from utils.data_loader import load_records
 
+    google_books.REQUEST_DELAY = 1.0  # sekitar 1 request per detik, di bawah batas Google
     records = load_records()
-    for start in range(0, len(records), 40):
-        get_many(records[start:start + 40])
-        print(f"{min(start + 40, len(records))}/{len(records)} buku diproses")
+    for start in range(0, len(records), 20):
+        get_many(records[start:start + 20], max_workers=1, retry_errors=True)
+        print(f"{min(start + 20, len(records))}/{len(records)} buku diproses")
