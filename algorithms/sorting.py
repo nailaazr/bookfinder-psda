@@ -1,72 +1,48 @@
-# SELECTION SORT
-def selection_sort(data, column, descending=False):
-    """
-    Mengurutkan data dengan Selection Sort.
-    Default: ascending (kecil ke besar).
-    """
+"""Sorting buatan sendiri: merge sort (stabil) + multi-level sort.
 
-    arr = data.copy()
-    n = len(arr)
-
-    for i in range(n):
-        selected = i
-
-        for j in range(i + 1, n):
-
-            if descending:
-                if arr[j][column] > arr[selected][column]:
-                    selected = j
-            else:
-                if arr[j][column] < arr[selected][column]:
-                    selected = j
-
-        # Menukar posisi data
-        arr[i], arr[selected] = arr[selected], arr[i]
-
-    return arr
+Aturan missing value: nilai kosong (None) SELALU di urutan paling akhir,
+baik ascending maupun descending, dan tidak pernah dianggap 0.
+"""
 
 
-# MERGE SORT
-def merge_sort(data, column, descending=False):
-    """
-    Mengurutkan data dengan Merge Sort.
-    Default: ascending (kecil ke besar).
-    """
-
-    if len(data) <= 1:
-        return data.copy()
-
-    mid = len(data) // 2
-
-    left = merge_sort(data[:mid], column, descending)
-    right = merge_sort(data[mid:], column, descending)
-
-    return merge(left, right, column, descending)
+def _goes_first(a, b, descending):
+    """True kalau a boleh tampil sebelum b (atau setara)."""
+    if a is None:
+        return b is None
+    if b is None:
+        return True
+    if isinstance(a, str):
+        a, b = a.lower(), str(b).lower()
+    return a >= b if descending else a <= b
 
 
-def merge(left, right, column, descending):
-    """Menggabungkan dua bagian data yang sudah terurut."""
+def merge_sort(items, field, descending=False):
+    if len(items) <= 1:
+        return list(items)
 
-    result = []
-    i = 0
-    j = 0
+    mid = len(items) // 2
+    left = merge_sort(items[:mid], field, descending)
+    right = merge_sort(items[mid:], field, descending)
 
+    merged, i, j = [], 0, 0
     while i < len(left) and j < len(right):
-
-        if descending:
-            condition = left[i][column] >= right[j][column]
-        else:
-            condition = left[i][column] <= right[j][column]
-
-        if condition:
-            result.append(left[i])
+        if _goes_first(left[i].get(field), right[j].get(field), descending):
+            merged.append(left[i])
             i += 1
         else:
-            result.append(right[j])
+            merged.append(right[j])
             j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged
 
-    # Memasukkan sisa data
-    result.extend(left[i:])
-    result.extend(right[j:])
 
+def multi_level_sort(items, levels):
+    """levels = [(field, descending), ...]; level pertama = prioritas utama.
+
+    Karena merge sort stabil, cukup urutkan dari level TERAKHIR ke PERTAMA.
+    """
+    result = list(items)
+    for field, descending in reversed(levels):
+        result = merge_sort(result, field, descending)
     return result
