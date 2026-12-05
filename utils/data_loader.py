@@ -8,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_PATH = ROOT / "data" / "amazon_books.csv"
+DATA_PATH = ROOT / "data" / "books.csv"
 
 CURRENCY = "$"
 
