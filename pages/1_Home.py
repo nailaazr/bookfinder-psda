@@ -9,6 +9,24 @@ from utils.data_loader import load_books, load_records, split_genres
 df = load_books()
 records = load_records()
 
+# Gaya tombol judul di "Top rated books": tampil seperti teks judul, rata kiri
+st.markdown(
+    """
+<style>
+[class*="st-key-top_"] button {
+  justify-content: flex-start; text-align: left; padding: 0; min-height: 0;
+  border: none; background: transparent;
+}
+[class*="st-key-top_"] button p {
+  font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 600;
+  text-align: left; color: var(--ink);
+}
+[class*="st-key-top_"] button:hover p { color: var(--mauve); text-decoration: underline; }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
 st.markdown(
     page_header("Book Finder", "Discover, explore, and find your next favorite book"),
     unsafe_allow_html=True,
@@ -38,11 +56,18 @@ def style_fig(fig, height=320):
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Jost, sans-serif", color="#4B3A3D"),
         showlegend=False,
+        dragmode=False,
     )
     grid = "rgba(183,159,120,.22)"
-    fig.update_xaxes(gridcolor=grid, zeroline=False)
-    fig.update_yaxes(gridcolor=grid, zeroline=False)
+    fig.update_xaxes(gridcolor=grid, zeroline=False, fixedrange=True)
+    fig.update_yaxes(gridcolor=grid, zeroline=False, fixedrange=True)
     return fig
+
+
+def show_chart(fig):
+    # staticPlot=True: grafik jadi gambar statis (tanpa zoom, drag, toolbar, atau tangkapan sentuhan),
+    # jadi scroll di HP tidak lagi "nyangkut" ke grafik.
+    st.plotly_chart(style_fig(fig), width="stretch", config={"staticPlot": True})
 
 
 def histogram(column, color, x_title):
@@ -53,7 +78,12 @@ def histogram(column, color, x_title):
     fig = go.Figure(go.Histogram(x=values, nbinsx=10, marker_color=color))
     fig.update_xaxes(title_text=x_title)
     fig.update_yaxes(title_text="Books")
-    st.plotly_chart(style_fig(fig), width="stretch")
+    show_chart(fig)
+
+
+def open_details(book_id):
+    st.session_state["open_book"] = book_id
+    st.switch_page("pages/2_Library.py")
 
 
 # ---------- Analitik ----------
@@ -66,25 +96,29 @@ with left:
     else:
         fig = go.Figure(go.Bar(x=counts.values, y=counts.index, orientation="h", marker_color="#C7979B"))
         fig.update_xaxes(title_text="Books")
-        st.plotly_chart(style_fig(fig), width="stretch")
+        show_chart(fig)
 with right:
     st.markdown("### Rating distribution")
     histogram("rating", "#B79F78", "Rating")
 
 left, right = st.columns(2, gap="large")
+rated = [b for b in merge_sort(records, "rating", True) if b["rating"] is not None]
 with left:
     st.markdown("### Price distribution")
     histogram("price", "#A8727B", "Price")
 with right:
     st.markdown("### Top rated books")
-    rated = [b for b in merge_sort(records, "rating", True) if b["rating"] is not None]
     if rated:
-        rows = "".join(
-            f'<li><span class="t"><b>{esc(b["title"])}</b><span>{esc(b["author"] or "Unknown author")}</span></span>'
-            f'<span class="r">★ {fmt_rating(b["rating"])}</span></li>'
-            for b in rated[:5]
-        )
-        st.markdown(f'<ul class="rank-list">{rows}</ul>', unsafe_allow_html=True)
+        for b in rated[:5]:
+            # Judul = tombol; klik -> langsung ke halaman detail buku di Library
+            if st.button(b["title"], key=f"top_{b['book_id']}", type="tertiary"):
+                open_details(b["book_id"])
+            st.markdown(
+                f'<div class="b-author" style="white-space:normal">{esc(b["author"] or "Unknown author")}'
+                f' &nbsp;<span style="color:#B79F78">★ {fmt_rating(b["rating"])}</span></div>'
+                '<div style="border-bottom:1px dotted rgba(183,159,120,.6);margin:6px 0 10px"></div>',
+                unsafe_allow_html=True,
+            )
     else:
         st.info("No rating data in the dataset yet.")
 
@@ -110,5 +144,4 @@ if featured:
         with col:
             st.markdown(book_card_html(b, metas[b["book_id"]]), unsafe_allow_html=True)
             if st.button("View details", key=f"feat_{b['book_id']}", width="stretch"):
-                st.session_state["open_book"] = b["book_id"]
-                st.switch_page("pages/2_Library.py")
+                open_details(b["book_id"])
