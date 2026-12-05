@@ -126,6 +126,7 @@ def show_details(book):
             ("Genre", book.get("genre")),
             ("Year", book.get("year")),
             ("Reviews", book.get("reviews")),
+            ("Price", fmt_price(book.get("price"))),
         ]
 
         details_html = ""
