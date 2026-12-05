@@ -1,8 +1,12 @@
 """Klien Google Books API: cari cover & metadata dari judul + penulis (ISBN dipakai kalau ada)."""
 import os
 import re
+import time
 
 import requests
+
+API_URL = "https://www.googleapis.com/books/v1/volumes"
+REQUEST_DELAY = 0.0  # jeda antar request (detik); diatur lebih besar saat prefetch
 
 API_URL = "https://www.googleapis.com/books/v1/volumes"
 
@@ -58,6 +62,8 @@ def _queries(isbn, title, author):
 
 
 def _search(q, timeout):
+    if REQUEST_DELAY:
+        time.sleep(REQUEST_DELAY)
     params = {"q": q, "maxResults": 5, "printType": "books"}
     key = os.environ.get("GOOGLE_BOOKS_API_KEY")  # opsional, menaikkan kuota
     if key:
@@ -65,7 +71,6 @@ def _search(q, timeout):
     resp = requests.get(API_URL, params=params, timeout=timeout)
     resp.raise_for_status()
     return [item.get("volumeInfo") or {} for item in resp.json().get("items") or []]
-
 
 def _parse(info, source):
     links = info.get("imageLinks") or {}
