@@ -1,3 +1,6 @@
+
+"""Memuat dan membersihkan dataset buku Amazon Books."""
+
 import re
 from pathlib import Path
 
@@ -5,7 +8,7 @@ import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_PATH = ROOT / "data" / "books.csv"
+DATA_PATH = ROOT / "data" / "amazon_books.csv"
 
 CURRENCY = "$"
 
@@ -14,41 +17,29 @@ COLUMNS = [
     "title",
     "author",
     "genre",
-    "isbn",
-    "price",
-    "rating",
+    "year",
     "reviews",
-    "year"
+    "rating",
+    "price",
+    "isbn",
 ]
 
-# Pemetaan nama kolom
+# Nama kolom alternatif -> nama standar aplikasi
 ALIASES = {
     "book_id": ["id", "bookid"],
-    "title": ["name", "book_title", "judul"],
+    "title": ["book_title", "judul", "name"],
     "author": ["authors", "penulis", "writer"],
     "genre": ["genres", "category", "categories", "kategori"],
-    "isbn": ["isbn13", "isbn_13", "isbn10"],
+    "year": ["publication_year", "published_year"],
+    "reviews": ["review_count", "number_of_reviews"],
+    "rating": ["user_rating", "average_rating", "avg_rating", "rate"],
     "price": ["harga"],
-    "rating": [
-        "user_rating",
-        "average_rating",
-        "avg_rating",
-        "rate"
-    ],
-    "reviews": [
-        "review",
-        "num_reviews",
-        "number_of_reviews"
-    ],
-    "year": [
-        "publication_year",
-        "bestseller_year",
-        "tahun"
-    ]
+    "isbn": ["isbn13", "isbn_13", "isbn10"],
 }
 
 
-def clean_isbn(value):
+def _clean_isbn(value):
+    """Membersihkan ISBN jika tersedia."""
     if pd.isna(value):
         return None
 
@@ -60,37 +51,37 @@ def clean_isbn(value):
     s = "".join(
         ch for ch in s
         if ch.isdigit() or ch in "xX"
-    )
+    ).upper()
 
-    return s.upper() or None
+    return s or None
 
 
 def split_genres(value):
-    """Memisahkan genre menjadi list."""
-
-    if pd.isna(value):
+    """Memisahkan genre, misalnya 'Romance, Fiction' menjadi list."""
+    if value is None or pd.isna(value):
         return []
 
     return [
-        g.strip()
-        for g in re.split(r"[,|;/]", str(value))
-        if g.strip()
+        genre.strip()
+        for genre in re.split(r"[,|;/]", str(value))
+        if genre.strip()
     ]
 
 
 @st.cache_data(show_spinner=False)
 def load_books() -> pd.DataFrame:
+    """Membaca, menormalisasi, dan membersihkan dataset buku."""
 
-    # Periksa keberadaan dataset
     if not DATA_PATH.exists():
         raise FileNotFoundError(
             f"Dataset tidak ditemukan: {DATA_PATH}"
         )
 
-    # Baca CSV
     df = pd.read_csv(DATA_PATH, dtype=str)
 
-    # Standarisasi nama kolom
+    # Normalisasi nama kolom:
+    # User Rating -> user_rating
+    # Name -> name
     df.columns = [
         re.sub(
             r"[^a-z0-9]+",
@@ -100,39 +91,33 @@ def load_books() -> pd.DataFrame:
         for col in df.columns
     ]
 
-    # Petakan nama kolom alternatif
+    # Memetakan nama kolom dataset ke nama standar
     rename = {}
 
-    for standard, alternatives in ALIASES.items():
-
-        if standard not in df.columns:
-
-            for name in alternatives:
-
-                if name in df.columns:
-                    rename[name] = standard
+    for standard_name, alternatives in ALIASES.items():
+        if standard_name not in df.columns:
+            for alternative in alternatives:
+                if alternative in df.columns:
+                    rename[alternative] = standard_name
                     break
 
     df = df.rename(columns=rename)
 
-    # Pastikan kolom judul tersedia
+    # Judul buku wajib tersedia
     if "title" not in df.columns:
         raise ValueError(
-            "Dataset harus memiliki kolom Name atau Title."
+            "Dataset harus memiliki kolom judul buku (Name/title)."
         )
 
-    # Tambahkan kolom yang tidak tersedia
+    # Membuat kolom yang belum tersedia sebagai nilai kosong
     for col in COLUMNS:
-
         if col not in df.columns:
             df[col] = pd.NA
 
-    # Pilih kolom yang digunakan
     df = df[COLUMNS].copy()
 
-    # Bersihkan teks
-    for col in ["title", "author", "genre"]:
-
+    # Membersihkan kolom teks
+    for col in ("title", "author", "genre"):
         df[col] = (
             df[col]
             .astype("string")
@@ -140,67 +125,51 @@ def load_books() -> pd.DataFrame:
             .replace("", pd.NA)
         )
 
-    # Bersihkan ISBN
-    df["isbn"] = df["isbn"].map(clean_isbn)
+    # Membersihkan ISBN jika tersedia
+    df["isbn"] = df["isbn"].map(_clean_isbn)
 
-    # Konversi kolom numerik
-    for col in ["price", "rating", "reviews", "year"]:
+    # Mengubah kolom numerik
+    df["price"] = pd.to_numeric(
+        df["price"],
+        errors="coerce"
+    )
 
-        df[col] = pd.to_numeric(
-            df[col],
-            errors="coerce"
-        )
+    df["rating"] = pd.to_numeric(
+        df["rating"],
+        errors="coerce"
+    )
 
-    # Hilangkan baris tanpa judul
+    df["year"] = pd.to_numeric(
+        df["year"],
+        errors="coerce"
+    )
+
+    # Menghapus pemisah ribuan pada Reviews
+    df["reviews"] = (
+        df["reviews"]
+        .astype("string")
+        .str.replace(",", "", regex=False)
+        .str.strip()
+    )
+
+    df["reviews"] = pd.to_numeric(
+        df["reviews"],
+        errors="coerce"
+    )
+
+    # Menghapus baris tanpa judul
     df = df.dropna(subset=["title"])
 
-    # Penanganan duplikasi buku
-
-    # Jika tahun tersedia, prioritaskan catatan terbaru
-    df = df.sort_values(
-        "year",
-        ascending=True,
-        na_position="first",
-        kind="stable"
-    )
-
-    # Jika ISBN tersedia, gunakan ISBN sebagai identitas.
-    # Jika tidak, gunakan kombinasi judul dan penulis.
-    if df["isbn"].notna().any():
-
-        fallback_key = (
-            df["title"].str.casefold()
-            + "|"
-            + df["author"].fillna("").str.casefold()
-        )
-
-        df["_dedup_key"] = df["isbn"].fillna(
-            fallback_key
-        )
-
-    else:
-
-        df["_dedup_key"] = (
-            df["title"].str.casefold()
-            + "|"
-            + df["author"].fillna("").str.casefold()
-        )
-
-    # Ambil catatan terbaru untuk setiap buku
+    # Menghapus buku duplikat berdasarkan judul dan penulis
     df = df.drop_duplicates(
-        subset="_dedup_key",
-        keep="last"
-    )
+        subset=["title", "author", "isbn"]
+    ).reset_index(drop=True)
 
-    df = df.drop(columns=["_dedup_key"])
-
-    # membuat id buku
-
+    # Membuat ID unik jika belum tersedia atau terdapat duplikasi
     if (
         df["book_id"].isna().any()
         or df["book_id"].duplicated().any()
     ):
-
         df["book_id"] = [
             f"B{i + 1:04d}"
             for i in range(len(df))
@@ -208,28 +177,28 @@ def load_books() -> pd.DataFrame:
 
     df["book_id"] = df["book_id"].astype(str)
 
-    # Konversi tahun dan jumlah ulasan ke integer nullable
-    df["year"] = df["year"].round().astype("Int64")
-    df["reviews"] = df["reviews"].round().astype("Int64")
-
-    # Reset index
-    df = df.reset_index(drop=True)
-
     return df
 
 
-# Format data untuk algoritma
-
 @st.cache_data(show_spinner=False)
 def load_records() -> list[dict]:
+    """
+    Mengubah DataFrame menjadi list of dictionaries.
+    Nilai kosong dikonversi menjadi None agar mudah diproses
+    oleh algoritma searching dan sorting.
+    """
 
     records = []
 
     for row in load_books().to_dict("records"):
+        clean_row = {}
 
-        records.append({
-            key: None if pd.isna(value) else value
-            for key, value in row.items()
-        })
+        for key, value in row.items():
+            if pd.isna(value):
+                clean_row[key] = None
+            else:
+                clean_row[key] = value
+
+        records.append(clean_row)
 
     return records
