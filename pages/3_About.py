@@ -6,7 +6,7 @@ st.markdown(page_header("About", "A small catalog for finding your next favorite
 
 st.markdown(
     """
-**My Little Library** is a read-only digital book catalog. Browse the dashboard on Home,
+**Book Finder** is a read-only digital book catalog. Browse the dashboard on Home,
 search and filter the collection in Library, and open any book to see its details.
 
 **Where the information comes from**
