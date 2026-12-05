@@ -1,4 +1,3 @@
-
 import math
 
 import streamlit as st
@@ -52,6 +51,7 @@ if "open_book" in st.session_state:
 
 
 def open_book(book_id):
+    st.session_state["detail_origin"] = "library"  # dibuka dari daftar Library
     st.query_params["book"] = book_id
 
 
@@ -61,10 +61,7 @@ def close_book():
 
 
 def reset_filters():
-    for key in [
-        k for k in st.session_state
-        if k.startswith("f_")
-    ]:
+    for key in [k for k in st.session_state if k.startswith("f_")]:
         del st.session_state[key]
 
     st.session_state["page"] = 1
@@ -82,10 +79,7 @@ def remove_level():
 
     if n > 1:
         for prefix in ("f_sf", "f_sd"):
-            st.session_state.pop(
-                f"{prefix}{n - 1}",
-                None
-            )
+            st.session_state.pop(f"{prefix}{n - 1}", None)
 
         st.session_state["f_levels"] = n - 1
 
@@ -97,10 +91,18 @@ def remove_level():
 def show_details(book):
     """Menampilkan detail buku berdasarkan informasi dataset."""
 
-    st.button(
-        "← Back to Library",
-        on_click=close_book
-    )
+    # Tombol Back: kembali ke Home kalau buku dibuka dari Home,
+    # kembali ke daftar Library kalau dibuka dari Library
+    came_from_home = st.session_state.get("detail_origin") == "home"
+
+    if st.button("← Back to Home" if came_from_home else "← Back to Library"):
+        close_book()
+
+        if came_from_home:
+            st.session_state["detail_origin"] = "library"
+            st.switch_page("pages/1_Home.py")
+        else:
+            st.rerun()
 
     # Google Books API hanya digunakan untuk mengambil cover
     meta = get_metadata(book)
