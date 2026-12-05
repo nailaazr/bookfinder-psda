@@ -10,7 +10,7 @@ df = load_books()
 records = load_records()
 
 st.markdown(
-    page_header("My Little Library", "Discover, explore, and find your next favorite book"),
+    page_header("Book Finder", "Discover, explore, and find your next favorite book"),
     unsafe_allow_html=True,
 )
 
