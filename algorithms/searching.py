@@ -1,57 +1,21 @@
-# LINEAR SEARCH
-def linear_search(data, keyword, column):
-    """
-    Mencari data berdasarkan kata kunci.
-    Bisa digunakan untuk mencari judul buku atau nama penulis.
-    """
+"""Searching: judul, penulis, dan ISBN. Semua kata di query harus ketemu (AND)."""
+
+def _tokens(query):
+    out = []
+    for tok in str(query).lower().split():
+        plain = tok.replace("-", "")
+        out.append(plain if plain.isdigit() else tok)  # ISBN boleh pakai tanda hubung
+    return out
+
+
+def search_books(books, query, fields=("title", "author", "isbn")):
+    tokens = _tokens(query)
+    if not tokens:
+        return list(books)
+
     results = []
-
-    keyword = str(keyword).lower()
-
-    for book in data:
-        value = str(book[column]).lower()
-
-        if keyword in value:
+    for book in books:
+        haystack = " ".join(str(book[f]).lower() for f in fields if book.get(f))
+        if all(tok in haystack for tok in tokens):
             results.append(book)
-
-    return results
-
-# BINARY SEARCH
-def binary_search(data, target, column="Year"):
-    """
-    Mencari data berdasarkan nilai tertentu.
-    Data HARUS sudah diurutkan secara ascending
-    berdasarkan kolom yang digunakan.
-    """
-
-    left = 0
-    right = len(data) - 1
-    first_index = -1
-
-    # Mencari posisi pertama dari target
-    while left <= right:
-        mid = (left + right) // 2
-
-        if data[mid][column] == target:
-            first_index = mid
-            right = mid - 1
-
-        elif data[mid][column] < target:
-            left = mid + 1
-
-        else:
-            right = mid - 1
-
-    # Jika target tidak ditemukan
-    if first_index == -1:
-        return []
-
-    # Mengambil semua data yang memiliki target sama
-    results = []
-    i = first_index
-
-    while i < len(data) and data[i][column] == target:
-        results.append(data[i])
-        i += 1
-
     return results
