@@ -46,35 +46,59 @@ The dataset includes the following attributes:
 ## 📁 Project Structure
 
 ```text
-Book-Finder/
+bookfinder-psda/
 │
-├── app.py
+├── .devcontainer/
+│   └── devcontainer.json
+│
+├── algorithms/
+│   ├── __init__.py
+│   ├── searching.py
+│   └── sorting.py
+│
+├── data/
+│   ├── book_metadata.json
+│   └── books.csv
+│
 ├── pages/
 │   ├── 1_Home.py
 │   ├── 2_Library.py
 │   └── 3_About.py
 │
-├── algorithms/
-│   ├── searching.py
-│   └── sorting.py
-│
 ├── services/
-│   ├── google_books.py
-│   └── book_enrichment.py
+│   ├── __init__.py
+│   ├── book_enrichment.py
+│   └── google_books.py
+│
+├── styles/
+│   └── style.css
 │
 ├── utils/
+│   ├── __init__.py
+│   ├── components.py
 │   ├── data_loader.py
 │   ├── filters.py
-│   ├── components.py
 │   └── theme.py
 │
-├── data/
-│   └── books.csv
-│
-├── assets/
-│
+├── README.md
+├── app.py
 └── requirements.txt
 ```
+
+### Folder and File Descriptions
+
+| Folder/File | Description |
+|---|---|
+| `.devcontainer/` | Configuration for the development environment using GitHub Codespaces |
+| `algorithms/` | Contains custom searching and sorting algorithm implementations |
+| `data/` | Stores the book dataset and book metadata |
+| `pages/` | Contains the Home, Library, and About pages |
+| `services/` | Handles book enrichment and Google Books API integration |
+| `styles/` | Stores custom CSS styles for the application |
+| `utils/` | Contains reusable components, data loading, filtering, and theme utilities |
+| `app.py` | Main entry point of the Streamlit application |
+| `requirements.txt` | Lists the Python libraries and dependencies required by the project |
+| `README.md` | Provides project documentation and usage instructions |
 
 ## 🚀 Getting Started
 
