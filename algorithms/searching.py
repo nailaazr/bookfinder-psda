@@ -1,5 +1,3 @@
-"""Searching: judul, penulis, dan ISBN. Semua kata di query harus ketemu (AND)."""
-
 def _tokens(query):
     out = []
     for tok in str(query).lower().split():
