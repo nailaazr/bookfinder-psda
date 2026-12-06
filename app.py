@@ -1,9 +1,9 @@
-"""My Little Library — jalankan dengan:  streamlit run app.py"""
+"""Book Finder — jalankan dengan:  streamlit run app.py"""
 import streamlit as st
 
 from utils.theme import load_css
 
-st.set_page_config(page_title="My Little Library", page_icon="🎀", layout="wide")
+st.set_page_config(page_title="Book Finder", page_icon="🎀", layout="wide")
 load_css()
 
 navigation = st.navigation(
