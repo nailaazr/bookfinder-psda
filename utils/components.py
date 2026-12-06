@@ -1,7 +1,6 @@
-"""Potongan HTML yang dipakai ulang di beberapa halaman."""
+# Potongan HTML yang dipakai ulang di beberapa halaman
 import html
 import re
-
 from utils.data_loader import CURRENCY
 from utils.theme import PLACEHOLDER_URI
 
