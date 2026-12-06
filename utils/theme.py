@@ -36,8 +36,8 @@ def _png_uri(name):
 
 def bookshelf_css():
     # Kalau assets/bookshelf_desktop.png / bookshelf_mobile.png ada, dipakai sebagai
-    background rak. Kalau tidak ada, rak tetap tampil dari gaya CSS bawaan
-    desktop, mobile = _png_uri("bookshelf_desktop.png"), _png_uri("bookshelf_mobile.png")
+    # background rak. Kalau tidak ada, rak tetap tampil dari gaya CSS bawaan
+    # desktop, mobile = _png_uri("bookshelf_desktop.png"), _png_uri("bookshelf_mobile.png")
     css = ""
     if desktop:
         css += f".st-key-shelf{{background-image:url('{desktop}');background-size:cover;background-position:center;}}"
