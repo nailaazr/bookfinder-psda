@@ -3,7 +3,7 @@
 Dataset asli (books.csv) tidak pernah diubah. Hasil API disimpan terpisah, lengkap
 dengan status (found / not_found / error) supaya tidak request ulang setiap halaman dibuka.
 
-Prefetch semua buku sekali jalan:  python -m services.book_enrichment
+Prefetch semua buku sekali jalan
 """
 import json
 import re
@@ -11,7 +11,6 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-
 from services.google_books import lookup_book
 
 CACHE_PATH = Path(__file__).resolve().parent.parent / "data" / "book_metadata.json"
