@@ -104,15 +104,22 @@ st.markdown(
     outline: 1px solid rgba(183, 159, 120, .3);
     outline-offset: -6px;
     border-radius: 18px 6px 18px 6px;
-    padding: 28px 30px 22px 30px;
+    padding: 22px 30px 28px 30px;
     margin-bottom: 0;
+}
+
+/* Hilangkan padding atas bawaan judul supaya jarak atas kotak tidak berlebih */
+.st-key-chart_longevity h3, .st-key-chart_price h3,
+.st-key-chart_value h3, .st-key-chart_toprated h3 {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
 }
 
 /* Jarak antar kotak (kiri-kanan) disamakan dengan jarak antar kotak KPI */
 [data-testid="stHorizontalBlock"] { gap: 14px !important; }
 
-/* Jarak KPI ke baris grafik pertama ikut jarak standar antar kotak */
-.kpi-grid { margin-bottom: 0; }
+/* Jarak KPI ke kotak grafik di bawahnya = jarak antar kotak */
+.kpi-grid { margin-bottom: 14px; }
 
 .chart-subtitle { color: #927B79; font-size: 0.85rem; margin-top: -8px; margin-bottom: 10px; }
 .chart-insight {
