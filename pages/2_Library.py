@@ -1,5 +1,4 @@
 import math
-
 import streamlit as st
 
 from algorithms.searching import search_books
@@ -134,7 +133,6 @@ def show_details(book):
         details_html = ""
 
         for label, value in facts:
-
             if value is None:
                 display_value = NA
 
@@ -220,7 +218,6 @@ prices = [
 
 
 with st.sidebar:
-
     st.markdown("## Filter & Sort")
 
     # Genre filter
@@ -284,7 +281,6 @@ with st.sidebar:
     levels = []
 
     for i in range(n_levels):
-
         c1, c2 = st.columns(2)
 
         field = c1.selectbox(
@@ -353,7 +349,7 @@ st.markdown(
 query = st.text_input(
     "Search",
     key="f_query",
-    placeholder="Search title, author, ISBN...",
+    placeholder="Search title, author...",
     label_visibility="collapsed"
 )
 
@@ -481,17 +477,12 @@ with st.spinner("Fetching covers..."):
 
 
 with st.container(key="shelf"):
-
     for start in range(0, len(visible), 4):
-
         row_books = visible[start:start + 4]
-
         columns = st.columns(4)
 
         for col, book in zip(columns, row_books):
-
             with col:
-
                 st.markdown(
                     book_card_html(
                         book,
@@ -519,7 +510,6 @@ with st.container(key="shelf"):
 # =====================================================
 
 if pages > 1:
-
     prev_col, mid_col, next_col = st.columns(
         [1, 2, 1]
     )
