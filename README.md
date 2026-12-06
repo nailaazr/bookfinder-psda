@@ -78,16 +78,18 @@ Book-Finder/
 
 ## 🚀 Getting Started
 
+Follow these steps to run Book Finder locally on your computer.
+
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/nailaazr/bookfinder-psda.git
 ```
 
 ### 2. Navigate to the Project Directory
 
 ```bash
-cd Book-Finder
+cd bookfinder-psda
 ```
 
 ### 3. Install Dependencies
@@ -102,7 +104,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The application will open in your browser.
+The application will automatically open in your browser. If it doesn't, open the local URL displayed in your terminal.
 
 ## 🌐 Live Demo
 
