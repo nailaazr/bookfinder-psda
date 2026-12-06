@@ -1,12 +1,11 @@
-"""Sorting buatan sendiri: merge sort (stabil) + multi-level sort.
+# Sorting: merge sort (stabil) + multi-level sort.
 
-Aturan missing value: nilai kosong (None) SELALU di urutan paling akhir,
-baik ascending maupun descending, dan tidak pernah dianggap 0.
-"""
+# Aturan missing value: nilai kosong (None) SELALU di urutan paling akhir,
+# baik ascending maupun descending, dan tidak pernah dianggap 0.
 
 
 def _goes_first(a, b, descending):
-    """True kalau a boleh tampil sebelum b (atau setara)."""
+    # True kalau a boleh tampil sebelum b (atau setara).
     if a is None:
         return b is None
     if b is None:
@@ -38,10 +37,6 @@ def merge_sort(items, field, descending=False):
 
 
 def multi_level_sort(items, levels):
-    """levels = [(field, descending), ...]; level pertama = prioritas utama.
-
-    Karena merge sort stabil, cukup urutkan dari level TERAKHIR ke PERTAMA.
-    """
     result = list(items)
     for field, descending in reversed(levels):
         result = merge_sort(result, field, descending)
