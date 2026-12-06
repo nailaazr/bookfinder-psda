@@ -56,5 +56,14 @@ st.markdown(
     Book Finder is designed as a **read-only digital catalog**.
     Users can browse, search, filter, and explore the collection
     without modifying the original dataset.
+
+    By:
+    1. Hilmiya Nailatul Izzah - 5052251007
+    2. Jovani Ramadhania Kanedi - 5052251009
+    3. Hanun Naila Zahra - 5052251021
+    4. Nabilah Nurusshoffa Maryam - 5052251022
+
+    Data Science
+    Institut Teknologi Sepuluh Nopember
     """
 )
