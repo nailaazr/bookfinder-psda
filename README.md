@@ -70,8 +70,6 @@ Book-Finder/
 └── requirements.txt
 ```
 
-*Note: Adjust the structure above to match the actual repository.*
-
 ## 🚀 Getting Started
 
 ### 1. Clone the Repository
