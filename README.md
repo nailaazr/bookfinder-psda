@@ -9,7 +9,13 @@ Book Finder is a read-only web application built with Python and Streamlit. It a
 - **Home Dashboard** — Provides an overview of the book collection through summary statistics and interactive visualizations.
 - **Book Library** — Displays the complete book collection with search, filtering, and sorting functionality.
 - **Book Search** — Find books by title or author.
-- **Sorting Algorithms** — Organize books based on selected criteria, such as title, author, rating, and price.
+- **Custom Sorting Algorithms** — Sort books based on four criteria:
+  - Rating
+  - Price
+  - Title
+  - Author
+
+  Users can choose between **Ascending (ASC)** and **Descending (DESC)** order depending on their preferences.
 - **Book Details** — View detailed information about each selected book.
 - **Book Covers** — Retrieve book cover images through the Google Books API when available.
 
