@@ -108,7 +108,7 @@ The application will open in your browser.
 
 Try the application here:
 
-[**Open Book Finder**](https://book-finder-psda.streamlit.app/)
+[**Open Book Finder**](https://bookfinder-psda.streamlit.app/)
 
 ## 👥 Contributors
 
