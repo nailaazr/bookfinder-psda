@@ -1,7 +1,6 @@
-"""CSS, cover placeholder, dan (opsional) background PNG lemari buku."""
+# CSS, cover placeholder, dan (opsional) background PNG lemari buku
 import base64
 from pathlib import Path
-
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,8 +35,8 @@ def _png_uri(name):
 
 
 def bookshelf_css():
-    """Kalau assets/bookshelf_desktop.png / bookshelf_mobile.png ada, dipakai sebagai
-    background rak. Kalau tidak ada, rak tetap tampil dari gaya CSS bawaan."""
+    # Kalau assets/bookshelf_desktop.png / bookshelf_mobile.png ada, dipakai sebagai
+    background rak. Kalau tidak ada, rak tetap tampil dari gaya CSS bawaan
     desktop, mobile = _png_uri("bookshelf_desktop.png"), _png_uri("bookshelf_mobile.png")
     css = ""
     if desktop:
