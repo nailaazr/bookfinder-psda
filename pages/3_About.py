@@ -1,3 +1,4 @@
+
 import streamlit as st
 
 from utils.components import page_header
@@ -14,42 +15,46 @@ st.markdown(
     """
     ## Welcome to Book Finder!
 
-    **Book Finder** is a digital book catalog that presents information about
-    bestselling books on Amazon from **2009 to 2019**.
+    **Book Finder** is a digital book catalog featuring bestselling books
+    on Amazon from **2009 to 2019**.
 
-    This website allows users to explore and discover books through a simple
-    and interactive interface. Each book is presented with information
-    available in the dataset, including:
+    This website provides an interactive way to explore the collection
+    and discover books based on the information available in the dataset.
+
+    Each book contains the following information:
 
     - **Title** – The title of the book.
     - **Author** – The person who wrote the book.
+    - **Genre** – The category or type of the book.
     - **Year** – The year the book appeared in the dataset.
     - **Reviews** – The number of customer reviews.
     - **Rating** – The average customer rating.
+    - **Price** – The listed price of the book.
 
-    ## What You Can Do Here
+    ## Explore the Features
 
     **1. Home**
 
     Get an overview of the book collection through summary statistics,
-    visualizations, and a selection of top-rated books.
+    data visualizations, and a selection of top-rated books.
 
     **2. Library**
 
-    Browse the book collection, search for specific titles or authors,
-    and explore books using the available filters and sorting features.
+    Explore the complete book collection, search for specific titles
+    or authors, apply filters, and sort books based on available criteria.
 
     **3. Book Details**
 
-    Select a book to view its information, including its title, author,
-    publication year, number of reviews, and rating.
+    Select a book to see its detailed information, including its title,
+    author, genre, year, number of reviews, rating, and price.
 
-    ## Our Data
+    ## About the Dataset
 
-    All book information displayed on this website is based on the
-    project's dataset, covering the period from **2009 to 2019**.
+    The catalog is based on an Amazon bestselling books dataset covering
+    the period from **2009 to 2019**.
 
-    Book Finder is designed as a **read-only catalog**, so users can explore
-    the collection without creating an account or modifying the data.
+    Book Finder is designed as a **read-only digital catalog**.
+    Users can browse, search, filter, and explore the collection
+    without modifying the original dataset.
     """
 )
