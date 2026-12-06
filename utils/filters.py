@@ -1,4 +1,4 @@
-"""Multi-filter: OR di dalam satu kategori (genre), AND antar kategori."""
+# Multi-filter: OR di dalam satu kategori (genre), AND antar kategori
 from utils.data_loader import split_genres
 
 
