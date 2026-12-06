@@ -17,24 +17,23 @@ COLUMNS = [
     "title",
     "author",
     "genre",
-    "year",
-    "reviews",
-    "rating",
-    "price",
     "isbn",
+    "price",
+    "rating",
+    "year",
+    "reviews"
 ]
 
-# Nama kolom alternatif -> nama standar aplikasi
 ALIASES = {
     "book_id": ["id", "bookid"],
     "title": ["book_title", "judul", "name"],
     "author": ["authors", "penulis", "writer"],
     "genre": ["genres", "category", "categories", "kategori"],
-    "year": ["publication_year", "published_year"],
-    "reviews": ["review_count", "number_of_reviews"],
-    "rating": ["user_rating", "average_rating", "avg_rating", "rate"],
-    "price": ["harga"],
     "isbn": ["isbn13", "isbn_13", "isbn10"],
+    "price": ["harga"],
+    "rating": ["average_rating", "avg_rating", "user_rating", "rate"],
+    "year": ["publication_year", "published_year"],
+    "reviews": ["review", "number_of_reviews", "num_reviews"]
 }
 
 
@@ -141,6 +140,11 @@ def load_books() -> pd.DataFrame:
 
     df["year"] = pd.to_numeric(
         df["year"],
+        errors="coerce"
+    )
+    
+    df["reviews"] = pd.to_numeric(
+        df["reviews"].astype("string").str.replace(",", "", regex=False),
         errors="coerce"
     )
 
