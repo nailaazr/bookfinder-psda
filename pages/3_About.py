@@ -2,20 +2,54 @@ import streamlit as st
 
 from utils.components import page_header
 
-st.markdown(page_header("About", "A small catalog for finding your next favorite book"), unsafe_allow_html=True)
+st.markdown(
+    page_header(
+        "About Book Finder",
+        "Your little space to explore bestselling books"
+    ),
+    unsafe_allow_html=True,
+)
 
 st.markdown(
     """
-**Book Finder** is a read-only digital book catalog. Browse the dashboard on Home,
-search and filter the collection in Library, and open any book to see its details.
+    ## Welcome to Book Finder!
 
-**Where the information comes from**
+    **Book Finder** is a digital book catalog that presents information about
+    bestselling books on Amazon from **2009 to 2019**.
 
-- Title, author, genre, ISBN, price and rating come from the project dataset.
-- Cover, publisher, publication year and description come from the Google Books API when available.
-- When a cover can't be found, the book keeps its details and shows a *Cover Not Available* placeholder.
+    This website allows users to explore and discover books through a simple
+    and interactive interface. Each book is presented with information
+    available in the dataset, including:
 
-Books with a missing price or rating are never treated as zero: they stay visible until a price or
-rating filter is switched on, and they always sort last.
-"""
+    - **Title** – The title of the book.
+    - **Author** – The person who wrote the book.
+    - **Year** – The year the book appeared in the dataset.
+    - **Reviews** – The number of customer reviews.
+    - **Rating** – The average customer rating.
+
+    ## What You Can Do Here
+
+    **1. Home**
+
+    Get an overview of the book collection through summary statistics,
+    visualizations, and a selection of top-rated books.
+
+    **2. Library**
+
+    Browse the book collection, search for specific titles or authors,
+    and explore books using the available filters and sorting features.
+
+    **3. Book Details**
+
+    Select a book to view its information, including its title, author,
+    publication year, number of reviews, and rating.
+
+    ## Our Data
+
+    All book information displayed on this website is based on the
+    project's dataset, covering the period from **2009 to 2019**.
+
+    Book Finder is designed as a **read-only catalog**, so users can explore
+    the collection without creating an account or modifying the data.
+    """
 )
