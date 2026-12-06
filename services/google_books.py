@@ -1,8 +1,8 @@
-"""Klien Google Books API: cari cover & metadata dari judul + penulis (ISBN dipakai kalau ada)."""
+# Klien Google Books API: cari cover & metadata dari judul + penulis (ISBN dipakai kalau ada).
+
 import os
 import re
 import time
-
 import requests
 
 API_URL = "https://www.googleapis.com/books/v1/volumes"
@@ -11,7 +11,7 @@ REQUEST_DELAY = 0.0  # jeda antar request (detik); diatur lebih besar saat prefe
 API_URL = "https://www.googleapis.com/books/v1/volumes"
 
 
-# ---------- Pembersihan judul ----------
+# Pembersihan judul
 def _clean_title(title):
     """'1984 (Signet Classics)' -> '1984'"""
     t = re.sub(r"\s*[\(\[].*?[\)\]]", "", title)
@@ -27,7 +27,7 @@ def _words(text):
     return set(re.findall(r"[a-z0-9]+", (text or "").lower()))
 
 
-# ---------- Cek hasil API cocok dengan buku yang dicari ----------
+# Cek hasil API cocok dengan buku yang dicari
 def _matches(info, title, author):
     want = _words(_short_title(title))
     got = _words(info.get("title")) | _words(info.get("subtitle"))
@@ -43,7 +43,7 @@ def _matches(info, title, author):
 
 
 def _queries(isbn, title, author):
-    """Urutan percobaan: dari yang paling spesifik ke yang paling longgar."""
+    # Urutan percobaan: dari yang paling spesifik ke yang paling longgar
     full, clean, short = title, _clean_title(title), _short_title(title)
     out = []
     if isbn:
@@ -90,7 +90,7 @@ def _parse(info, source):
 
 
 def lookup_book(isbn, title, author, timeout=4):
-    """Return dict dengan status: found / not_found / error."""
+    # Return dict dengan status: found / not_found / error
     try:
         fallback = None  # buku cocok tapi tanpa cover
         for source, q in _queries(isbn, title, author):
