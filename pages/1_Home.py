@@ -97,14 +97,23 @@ st.markdown(
 }
 [class*="st-key-top_"] button:hover p { color: var(--mauve); text-decoration: underline; }
 
-/* Kartu untuk tiap grafik */
+/* Kartu untuk tiap grafik: gaya sama dengan kotak KPI */
 .st-key-chart_longevity, .st-key-chart_price, .st-key-chart_value, .st-key-chart_toprated {
-    background: rgba(255, 252, 249, 0.72);
-    border: 1px solid rgba(183, 159, 120, 0.32);
-    border-radius: 16px;
-    padding: 18px 20px 14px 20px;
-    margin-bottom: 1rem;
+    background: rgba(255, 255, 255, .55);
+    border: 1px solid rgba(183, 159, 120, .6);
+    outline: 1px solid rgba(183, 159, 120, .3);
+    outline-offset: -6px;
+    border-radius: 18px 6px 18px 6px;
+    padding: 28px 30px 22px 30px;
+    margin-bottom: 0;
 }
+
+/* Jarak antar kotak (kiri-kanan) disamakan dengan jarak antar kotak KPI */
+[data-testid="stHorizontalBlock"] { gap: 14px !important; }
+
+/* Jarak KPI ke baris grafik pertama ikut jarak standar antar kotak */
+.kpi-grid { margin-bottom: 0; }
+
 .chart-subtitle { color: #927B79; font-size: 0.85rem; margin-top: -8px; margin-bottom: 10px; }
 .chart-insight {
     border-top: 1px solid rgba(183, 159, 120, 0.3);
@@ -197,7 +206,7 @@ rated = [b for b in merge_sort(records, "rating", True) if b["rating"] is not No
 # BARIS 1: BUKU PALING TAHAN LAMA + TOP RATED
 # =========================================================
 
-left, right = st.columns([3, 2], gap="large")
+left, right = st.columns([3, 2], gap="small")
 
 with left:
     with st.container(key="chart_longevity"):
@@ -292,7 +301,7 @@ with right:
 # BARIS 2: TREN HARGA + HARGA VS RATING
 # =========================================================
 
-left, right = st.columns(2, gap="large")
+left, right = st.columns(2, gap="small")
 
 with left:
     with st.container(key="chart_price"):
