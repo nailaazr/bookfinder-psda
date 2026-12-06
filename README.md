@@ -106,9 +106,9 @@ The application will open in your browser.
 
 ## 🌐 Live Demo
 
-Access the deployed application here:
+Try the application here:
 
-[Book Finder – Streamlit App]([<streamlit-app-url>](https://bookfinder-psda.streamlit.app/))
+[**Open Book Finder**](https://book-finder-psda.streamlit.app/)
 
 ## 👥 Contributors
 
