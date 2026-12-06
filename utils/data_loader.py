@@ -1,9 +1,7 @@
-
-"""Memuat dan membersihkan dataset buku Amazon Books."""
+# Memuat dan membersihkan dataset buku Amazon Books
 
 import re
 from pathlib import Path
-
 import pandas as pd
 import streamlit as st
 
@@ -186,11 +184,8 @@ def load_books() -> pd.DataFrame:
 
 @st.cache_data(show_spinner=False)
 def load_records() -> list[dict]:
-    """
-    Mengubah DataFrame menjadi list of dictionaries.
-    Nilai kosong dikonversi menjadi None agar mudah diproses
-    oleh algoritma searching dan sorting.
-    """
+    # Mengubah DataFrame menjadi list of dictionaries.
+    # Nilai kosong dikonversi menjadi None agar mudah diproses oleh algoritma searching dan sorting.
 
     records = []
 
