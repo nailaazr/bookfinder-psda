@@ -308,13 +308,13 @@ with right:
 # BARIS 2: TREN HARGA + HARGA VS RATING
 # =========================================================
 
-left, right = st.columns(2, gap="large")
+left, right = st.columns(2, gap="small")
 
 with left:
     with st.container(key="chart_price"):
         st.markdown("### Are bestsellers getting cheaper?")
         st.markdown(
-            '<div class="chart-subtitle">Average price per year, Fiction vs Non-Fiction</div>',
+            '<div class="chart-subtitle">Average price of bestsellers in each year</div>',
             unsafe_allow_html=True,
         )
 
@@ -329,21 +329,43 @@ with left:
         if trend.empty or trend["year"].nunique() < 2:
             st.info("This chart needs price and year data for at least two years.")
         else:
+            first_year, last_year = trend["year"].min(), trend["year"].max()
+            label_color = {"Fiction": "#A8727B", "Non-Fiction": "#8F7650"}
+
+            def label_side(type_name, year):
+                """Garis yang lebih tinggi dilabeli di atas, yang lebih rendah di bawah, supaya angkanya tidak bertumpuk."""
+                values = trend[trend["year"] == year].set_index("type")["price"]
+                others = values.drop(type_name, errors="ignore")
+                if others.empty:
+                    return "top center"
+                mine = values[type_name]
+                higher = mine > others.max() or (mine == others.max() and type_name == "Fiction")
+                return "top center" if higher else "bottom center"
+
             fig = go.Figure()
             for type_name in ("Fiction", "Non-Fiction"):
                 s = trend[trend["type"] == type_name]
                 if s.empty:
                     continue
-                last = len(s) - 1
+                texts, positions = [], []
+                for year, value in zip(s["year"], s["price"]):
+                    if year in (first_year, last_year):  # hanya titik awal dan akhir yang diberi angka
+                        texts.append(f"${value:.2f}")
+                        positions.append(label_side(type_name, year))
+                    else:
+                        texts.append("")
+                        positions.append("top center")
                 fig.add_trace(go.Scatter(
                     x=s["year"], y=s["price"], mode="lines+markers+text", name=type_name,
                     line=dict(color=TYPE_COLORS[type_name], width=3), marker=dict(size=7),
-                    text=[f"${v:.0f}" if i in (0, last) else "" for i, v in enumerate(s["price"])],
-                    textposition="top center",
+                    text=texts, textposition=positions,
+                    textfont=dict(color=label_color[type_name], size=13),
                 ))
-            fig.update_xaxes(title_text="Year", dtick=2, tickformat="d")
-            fig.update_yaxes(title_text="Average price", tickprefix="$", rangemode="tozero")
-            show_chart(fig, height=320)
+            fig.update_xaxes(title_text="Year", tickmode="linear", tick0=int(first_year), dtick=2,
+                             tickformat="d", range=[first_year - 0.8, last_year + 0.8])
+            fig.update_yaxes(title_text="Average price", tickprefix="$",
+                             range=[0, trend["price"].max() * 1.18])
+            show_chart(fig, height=340)
 
             lines = []
             for type_name in ("Fiction", "Non-Fiction"):
@@ -367,9 +389,9 @@ with left:
 
 with right:
     with st.container(key="chart_value"):
-        st.markdown("### Does a higher price mean a better book?")
+        st.markdown("### Is a pricier book a better book?")
         st.markdown(
-            '<div class="chart-subtitle">Reader ratings across four price ranges</div>',
+            '<div class="chart-subtitle">Average reader rating (out of 5) at each price range</div>',
             unsafe_allow_html=True,
         )
 
@@ -394,33 +416,34 @@ with right:
                 latest["tier"] = pd.cut(latest["price"], bins=[-float("inf")] + edges + [float("inf")],
                                         labels=tier_labels)
                 stats = latest.groupby("tier", observed=True)["rating"].agg(["mean", "count"]).reindex(tier_labels).dropna()
-                tick = {t: f"{t}<br>avg {r['mean']:.2f}<br>{int(r['count'])} books" for t, r in stats.iterrows()}
-                latest["tick"] = latest["tier"].astype(str).map(tick)
 
-                fig = go.Figure(go.Box(
-                    x=latest["tick"], y=latest["rating"], boxmean=True, boxpoints=False,
-                    marker_color="#A8727B", line=dict(color="#A8727B", width=2),
-                    fillcolor="rgba(199,151,155,.35)",
+                fig = go.Figure(go.Bar(
+                    x=[f"{t}<br>{int(r['count'])} books" for t, r in stats.iterrows()],
+                    y=stats["mean"],
+                    marker_color="#C7979B",
+                    text=[f"{m:.2f}" for m in stats["mean"]],
+                    textposition="outside", cliponaxis=False,
+                    textfont=dict(size=15, color="#8E6068"),
                 ))
-                fig.update_xaxes(categoryorder="array", categoryarray=list(tick.values()))
-                fig.update_yaxes(title_text="Rating",
-                                 range=[max(0, latest["rating"].min() - 0.1), min(5.05, latest["rating"].max() + 0.1)])
-                show_chart(fig, height=320, legend=False)
+                # Sumbu dimulai dari 0 supaya tinggi batang jujur: kalau batangnya hampir sama, ratingnya memang hampir sama
+                fig.update_yaxes(title_text="Average rating", range=[0, 5.6], tickvals=[0, 1, 2, 3, 4, 5])
+                fig.update_xaxes(title_text="Book price")
+                show_chart(fig, height=340, legend=False)
 
-                best_tier = stats["mean"].idxmax()
-                worst_tier = stats["mean"].idxmin()
-                corr = latest["price"].corr(latest["rating"])
-                if abs(corr) < 0.2:
-                    verdict = "Price is a weak signal of quality: paying more does not mean a better-rated book."
+                best_tier, worst_tier = stats["mean"].idxmax(), stats["mean"].idxmin()
+                high, low = stats["mean"].max(), stats["mean"].min()
+                if high - low < 0.15:
+                    show_insight(
+                        f"Books at every price are rated almost the same: the lowest average is {low:.2f} "
+                        f"and the highest is {high:.2f} out of 5. "
+                        "So paying more for a book does not mean readers liked it more."
+                    )
                 else:
-                    verdict = ("Higher-priced books tend to be rated higher." if corr > 0
-                               else "Higher-priced books tend to be rated lower.")
-                show_insight(
-                    f"Books priced <b>{esc(best_tier)}</b> have the highest average rating "
-                    f"({stats.loc[best_tier, 'mean']:.2f}), while <b>{esc(worst_tier)}</b> sits lowest "
-                    f"({stats.loc[worst_tier, 'mean']:.2f}). {verdict} "
-                    "The line inside each box is the median and the dashed line is the average."
-                )
+                    show_insight(
+                        f"Books priced <b>{esc(best_tier)}</b> are rated highest ({high:.2f} out of 5), "
+                        f"while <b>{esc(worst_tier)}</b> are rated lowest ({low:.2f}). "
+                        "In this collection, price does make some difference to how readers rate a book."
+                    )
 
 
 # =========================================================
