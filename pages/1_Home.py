@@ -206,7 +206,7 @@ rated = [b for b in merge_sort(records, "rating", True) if b["rating"] is not No
 # BARIS 1: BUKU PALING TAHAN LAMA + TOP RATED
 # =========================================================
 
-left, right = st.columns([3, 2], gap="small")
+left, right = st.columns([3, 2], gap="large")
 
 with left:
     with st.container(key="chart_longevity"):
@@ -301,7 +301,7 @@ with right:
 # BARIS 2: TREN HARGA + HARGA VS RATING
 # =========================================================
 
-left, right = st.columns(2, gap="small")
+left, right = st.columns(2, gap="large")
 
 with left:
     with st.container(key="chart_price"):
