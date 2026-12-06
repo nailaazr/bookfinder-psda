@@ -19,6 +19,58 @@ Book Finder is a read-only web application built with Python and Streamlit. It a
 - **Book Details** — View detailed information about each selected book.
 - **Book Covers** — Retrieve book cover images through the Google Books API when available.
 
+## 🧮 Algorithm Implementation
+
+Book Finder implements custom searching and sorting algorithms to help users efficiently explore and organize the book collection.
+
+### 1. Searching Algorithm — Linear Search
+
+The application uses a custom Linear Search algorithm to find books based on user input.
+
+Key characteristics:
+- Searches through the book collection sequentially.
+- Supports keyword-based and partial text matching.
+- Case-insensitive searching.
+- Uses AND matching, meaning all search keywords must be found in the book information.
+- Supports searching by title and author.
+
+### 2. Sorting Algorithm — Merge Sort
+
+The application implements the Merge Sort algorithm to organize books based on selected attributes.
+
+Available sorting criteria:
+
+| Attribute | Description |
+|---|---|
+| Rating | Sort by average book rating |
+| Price | Sort by listed book price |
+| Title | Sort alphabetically by book title |
+| Author | Sort alphabetically by author name |
+
+Each criterion supports:
+- **Ascending (ASC)** — Sort values from lowest to highest or A to Z.
+- **Descending (DESC)** — Sort values from highest to lowest or Z to A.
+
+**Additional Features:**
+- Multi-level sorting to organize books using multiple criteria.
+- Stable sorting to preserve the relative order of equal elements.
+- Missing values are consistently placed at the end, regardless of sorting direction.
+
+### 3. Book Cover Retrieval — Google Books API
+
+Book Finder integrates the Google Books API to retrieve book cover images.
+
+The retrieval process works as follows:
+1. Checks the cache for previously retrieved book covers.
+2. Searches using ISBN when available.
+3. Uses the book title and author as search keywords when ISBN is unavailable.
+4. Retrieves the available book cover thumbnail.
+5. Displays a fallback image when no matching cover is found.
+
+The application uses caching to reduce repeated API requests and improve loading performance.
+
+Google Books API is used specifically for book cover retrieval, while the main book information remains based on the original dataset.
+
 ## 📊 Dataset
 
 This application uses an Amazon Bestselling Books dataset covering the period from **2009 to 2019**.
