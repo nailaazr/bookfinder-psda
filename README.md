@@ -87,6 +87,10 @@ The dataset includes the following attributes:
 | Rating | Average customer rating |
 | Price | Listed book price |
 
+_Note: The dataset contains more than 500 records covering Amazon bestselling books from 2009 to 2019. Since a book can appear on the bestseller list across multiple years, the same title may occur in several records with different year values. As a result, the dataset contains approximately 300 unique book titles.
+
+These repeated entries represent the books' appearances in different yearly bestseller lists rather than duplicate records. This also allows the application to explore how consistently certain books appeared on the bestseller list over time._
+
 ## 🛠️ Technologies Used
 
 - **Python** — Main programming language
