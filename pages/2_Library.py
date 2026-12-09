@@ -3,6 +3,7 @@ import streamlit as st
 
 from algorithms.searching import search_books
 from algorithms.sorting import multi_level_sort
+from algorithms.related_books import find_related_books
 from services.book_enrichment import get_many, get_metadata
 from utils.components import (
     NA,
@@ -87,11 +88,11 @@ def remove_level():
 # BOOK DETAILS
 # =====================================================
 
-def show_details(book):
-    """Menampilkan detail buku berdasarkan informasi dataset."""
 
-    # Tombol Back: kembali ke Home kalau buku dibuka dari Home,
-    # kembali ke daftar Library kalau dibuka dari Library
+def show_details(book):
+    """Menampilkan detail buku dan rekomendasi buku terkait."""
+
+    # Tombol Back
     came_from_home = st.session_state.get("detail_origin") == "home"
 
     if st.button("← Back to Home" if came_from_home else "← Back to Library"):
@@ -106,10 +107,7 @@ def show_details(book):
     # Google Books API hanya digunakan untuk mengambil cover
     meta = get_metadata(book)
 
-    left, right = st.columns(
-        [1, 2],
-        gap="large"
-    )
+    left, right = st.columns([1, 2], gap="large")
 
     with left:
         st.markdown(
@@ -122,7 +120,7 @@ def show_details(book):
         )
 
     with right:
-        # Informasi yang ditampilkan berasal dari dataset
+        # Informasi dari dataset
         facts = [
             ("Genre", book.get("genre")),
             ("Year", book.get("year")),
@@ -150,10 +148,8 @@ def show_details(book):
                 f"<dd>{esc(display_value)}</dd>"
             )
 
-        # Author berasal dari dataset
         author = book.get("author") or NA
 
-        # Rating berasal dari dataset
         if book.get("rating") is None:
             rating = "Not Available"
         else:
@@ -166,6 +162,65 @@ def show_details(book):
             f'<dl class="facts">{details_html}</dl>',
             unsafe_allow_html=True,
         )
+
+    # =========================================
+    # RELATED BOOKS
+    # =========================================
+
+    st.markdown("---")
+    st.markdown("### You Might Also Like")
+    st.caption(
+        "Discover books with similar characteristics "
+        "based on genre, author, rating, and price."
+    )
+
+    related_results = find_related_books(
+        books=records,
+        selected_title=book["title"],
+        selected_author=book["author"],
+        limit=8,
+        threshold=0.50
+    )
+
+    if related_results:
+
+        related_records = [
+            item["book"]
+            for item in related_results
+        ]
+
+        related_metas = get_many(related_records)
+
+        for start in range(0, len(related_results), 4):
+            row_results = related_results[start:start + 4]
+            columns = st.columns(4)
+
+            for col, item in zip(columns, row_results):
+                related_book = item["book"]
+
+                with col:
+                    st.markdown(
+                        book_card_html(
+                            related_book,
+                            related_metas[related_book["book_id"]]
+                        ),
+                        unsafe_allow_html=True
+                    )
+
+                    st.button(
+                        "Details",
+                        key=f"related_{book['book_id']}_{related_book['book_id']}",
+                        on_click=open_book,
+                        args=(related_book["book_id"],),
+                        width="stretch"
+                    )
+
+    else:
+        st.info(
+            "No related books found. "
+            "Try exploring other books in the Library."
+        )
+
 
 
 # =====================================================
