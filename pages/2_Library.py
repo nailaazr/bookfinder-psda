@@ -4,6 +4,10 @@ import streamlit as st
 from algorithms.searching import search_books
 from algorithms.sorting import multi_level_sort
 from algorithms.related_books import find_related_books
+from algorithms.autocomplete import (
+    build_autocomplete_trie,
+    get_autocomplete_suggestions,
+)
 from services.book_enrichment import get_many, get_metadata
 from utils.components import (
     NA,
@@ -233,6 +237,8 @@ by_id = {
     book["book_id"]: book
     for book in records
 }
+
+autocomplete_trie = build_autocomplete_trie(records)
 
 
 # =====================================================
