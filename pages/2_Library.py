@@ -64,6 +64,11 @@ def close_book():
         del st.query_params["book"]
 
 
+def select_autocomplete(value):
+    st.session_state["f_query"] = value
+    st.session_state["page"] = 1
+
+
 def reset_filters():
     for key in [k for k in st.session_state if k.startswith("f_")]:
         del st.session_state[key]
@@ -225,7 +230,9 @@ def show_details(book):
             "Try exploring other books in the Library."
         )
 
-
+@st.cache_resource
+def get_autocomplete_index(records):
+    return build_autocomplete_trie(records)
 
 # =====================================================
 # LOAD DATA
@@ -238,7 +245,7 @@ by_id = {
     for book in records
 }
 
-autocomplete_trie = build_autocomplete_trie(records)
+autocomplete_trie = get_autocomplete_index(records)
 
 
 # =====================================================
@@ -406,13 +413,51 @@ st.markdown(
 )
 
 
-# Search
+
+# =====================================================
+# SEARCH WITH AUTOCOMPLETE
+# =====================================================
+
 query = st.text_input(
     "Search",
     key="f_query",
     placeholder="Search title, author...",
     label_visibility="collapsed"
 )
+
+# Show autocomplete suggestions while typing
+if query.strip():
+
+    suggestions = get_autocomplete_suggestions(
+        autocomplete_trie,
+        query,
+        limit=6
+    )
+
+    if suggestions:
+        with st.container(border=True):
+
+            st.caption("SUGGESTED BOOKS")
+
+            for i, suggestion in enumerate(suggestions):
+
+                title = suggestion["title"]
+                author = suggestion["author"]
+
+                label = (
+                    f"📖 {title} — by {author}"
+                    if author
+                    else f"📖 {title}"
+                )
+
+                st.button(
+                    label,
+                    key=f"autocomplete_{i}_{suggestion['key']}",
+                    on_click=select_autocomplete,
+                    args=(suggestion["value"],),
+                    width="stretch"
+                )
+
 
 
 # =====================================================
