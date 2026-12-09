@@ -93,6 +93,25 @@ def remove_level():
         st.session_state["f_levels"] = n - 1
 
 
+def select_autocomplete(value):
+    st.session_state["f_query"] = value
+    st.session_state["f_search_query"] = value
+    st.session_state["f_autocomplete_selected"] = True
+    st.session_state["page"] = 1
+
+
+def clear_autocomplete_selection():
+    st.session_state["f_autocomplete_selected"] = False
+
+
+def submit_search():
+    st.session_state["f_search_query"] = (
+        st.session_state.get("f_query", "")
+    )
+    st.session_state["f_autocomplete_selected"] = True
+    st.session_state["page"] = 1
+
+
 # =====================================================
 # BOOK DETAILS
 # =====================================================
@@ -246,6 +265,12 @@ by_id = {
 }
 
 autocomplete_trie = get_autocomplete_index(records)
+
+if "f_search_query" not in st.session_state:
+    st.session_state["f_search_query"] = ""
+
+if "f_autocomplete_selected" not in st.session_state:
+    st.session_state["f_autocomplete_selected"] = False
 
 
 # =====================================================
@@ -413,20 +438,33 @@ st.markdown(
 )
 
 
-
 # =====================================================
-# SEARCH WITH AUTOCOMPLETE
+# SEARCH WITH LIVE AUTOCOMPLETE
 # =====================================================
 
-query = st.text_input(
-    "Search",
-    key="f_query",
-    placeholder="Search title, author...",
-    label_visibility="collapsed"
-)
+search_col, button_col = st.columns([5, 1])
 
-# Show autocomplete suggestions while typing
-if query.strip():
+with search_col:
+    query = st.text_input(
+        "Search",
+        key="f_query",
+        placeholder="Search title, author...",
+        label_visibility="collapsed",
+        live="250ms",
+        on_change=clear_autocomplete_selection
+    )
+
+with button_col:
+    st.button(
+        "Search",
+        on_click=submit_search,
+        width="stretch"
+    )
+
+
+# AUTOCOMPLETE DROPDOWN
+
+if query.strip() and not st.session_state["f_autocomplete_selected"]:
 
     suggestions = get_autocomplete_suggestions(
         autocomplete_trie,
@@ -441,14 +479,13 @@ if query.strip():
 
             for i, suggestion in enumerate(suggestions):
 
-                title = suggestion["title"]
-                author = suggestion["author"]
-
-                label = (
-                    f"📖 {title} — by {author}"
-                    if author
-                    else f"📖 {title}"
-                )
+                if suggestion["field"] == "Title":
+                    label = (
+                        f"📖 {suggestion['title']} "
+                        f"— by {suggestion['author']}"
+                    )
+                else:
+                    label = f"✍️ {suggestion['author']}"
 
                 st.button(
                     label,
@@ -459,14 +496,13 @@ if query.strip():
                 )
 
 
-
 # =====================================================
 # SEARCH, FILTER & SORT
 # =====================================================
 
 results = search_books(
     records,
-    query
+    st.session_state["f_search_query"]
 )
 
 results = apply_filters(
