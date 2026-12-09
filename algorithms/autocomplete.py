@@ -122,9 +122,9 @@ def collect_suggestions(start_node, limit=6):
 
         # Collect entries at the current node
         for entry in node["entries"]:
-            if entry["key"] not in seen:
+            if entry["book_id"] not in seen:
                 suggestions.append(entry)
-                seen.append(entry["key"])
+                seen.append(entry["book_id"])
 
                 if len(suggestions) >= limit:
                     break
