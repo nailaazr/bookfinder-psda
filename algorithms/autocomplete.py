@@ -1,3 +1,4 @@
+
 # =========================================
 # AUTOCOMPLETE USING TRIE
 # =========================================
@@ -35,12 +36,10 @@ def insert_word(root, word, entry):
 
         node = node["children"][char]
 
-    # Avoid duplicate entries at the same terminal node
-    entry_key = entry["key"]
     already_exists = False
 
     for existing in node["entries"]:
-        if existing["key"] == entry_key:
+        if existing["key"] == entry["key"]:
             already_exists = True
             break
 
@@ -48,45 +47,41 @@ def insert_word(root, word, entry):
         node["entries"].append(entry)
 
 
-# 4. BUILD AUTOCOMPLETE TRIE
+# 4. BUILD TRIE
 
 def build_autocomplete_trie(books):
     root = create_node()
 
     for book in books:
-        book_id = book.get("book_id")
-
         title = str(book.get("title") or "").strip()
         author = str(book.get("author") or "").strip()
 
-        # Index title words
+        # Index title
         for word in title.split():
             normalized = normalize_word(word)
 
             if normalized:
                 entry = {
-                    "key": str(book_id) + "|title",
-                    "book_id": book_id,
-                    "title": title,
-                    "author": author,
+                    "key": "title|" + normalized + "|" + author.lower(),
                     "field": "Title",
-                    "value": title
+                    "value": title,
+                    "title": title,
+                    "author": author
                 }
 
                 insert_word(root, normalized, entry)
 
-        # Index author words
+        # Index author
         for word in author.split():
             normalized = normalize_word(word)
 
             if normalized:
                 entry = {
-                    "key": str(book_id) + "|author",
-                    "book_id": book_id,
-                    "title": title,
-                    "author": author,
+                    "key": "author|" + author.lower(),
                     "field": "Author",
-                    "value": author
+                    "value": author,
+                    "title": title,
+                    "author": author
                 }
 
                 insert_word(root, normalized, entry)
@@ -108,28 +103,34 @@ def find_prefix_node(root, prefix):
     return node
 
 
-# 6. COLLECT SUGGESTIONS
+# 6. COLLECT SUGGESTIONS USING DFS
 
 def collect_suggestions(start_node, limit=6):
     suggestions = []
     seen = []
 
-    # Manual stack for tree traversal
     stack = [start_node]
 
     while len(stack) > 0 and len(suggestions) < limit:
         node = stack.pop()
 
-        # Collect entries at the current node
         for entry in node["entries"]:
-            if entry["book_id"] not in seen:
+
+            already_seen = False
+
+            for key in seen:
+                if key == entry["key"]:
+                    already_seen = True
+                    break
+
+            if not already_seen:
                 suggestions.append(entry)
-                seen.append(entry["book_id"])
+                seen.append(entry["key"])
 
                 if len(suggestions) >= limit:
                     break
 
-        # Explore child nodes
+        # Explore child nodes manually
         for child in node["children"].values():
             stack.append(child)
 
@@ -144,7 +145,7 @@ def get_autocomplete_suggestions(root, query, limit=6):
     if len(words) == 0:
         return []
 
-    # Use the last word being typed as the prefix
+    # Use the last typed word as prefix
     prefix = normalize_word(words[-1])
 
     if not prefix:
