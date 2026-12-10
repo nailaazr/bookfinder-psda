@@ -1,7 +1,8 @@
-
 import streamlit as st
 
 from utils.components import page_header
+
+st.session_state["_active_page"] = "about"
 
 st.markdown(
     page_header(
