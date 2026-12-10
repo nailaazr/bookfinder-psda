@@ -1,4 +1,3 @@
-
 # =========================================
 # YOUR ACTIVITY
 # Sequential Search + Queue
@@ -6,29 +5,36 @@
 
 
 # 1. SEQUENTIAL SEARCH
-# Mengecek apakah item sudah ada di dalam history
+# Mencari aktivitas yang sudah ada di history
 
 def find_activity(history, key, value):
     for index in range(len(history)):
-        if history[index].get(key) == value:
+        existing_value = history[index].get(key)
+
+        # Pencarian teks tidak membedakan huruf besar/kecil
+        if isinstance(existing_value, str) and isinstance(value, str):
+            if existing_value.lower() == value.lower():
+                return index
+
+        elif existing_value == value:
             return index
 
     return -1
 
 
 # 2. QUEUE MANAGEMENT
-# Menambahkan aktivitas terbaru dan membatasi jumlah history
+# Aktivitas terbaru berada di depan.
+# Jika melebihi batas, aktivitas paling lama dikeluarkan.
 
 def add_activity(history, activity, key, value, limit=10):
 
-    # Cek apakah aktivitas sudah pernah dilakukan
     index = find_activity(history, key, value)
 
-    # Jika sudah ada, keluarkan dari posisi sebelumnya
+    # Jika sudah ada, hapus posisi sebelumnya
     if index != -1:
         history.pop(index)
 
-    # Masukkan aktivitas terbaru ke posisi paling depan
+    # Tambahkan aktivitas terbaru di depan
     history.insert(0, activity)
 
     # Batasi jumlah history
@@ -51,19 +57,17 @@ def add_search_history(history, query, limit=10):
     }
 
     return add_activity(
-        history=history,
-        activity=activity,
-        key="query",
-        value=query.lower(),
-        limit=limit
+        history,
+        activity,
+        "query",
+        query,
+        limit
     )
 
 
 # 4. RECENTLY VIEWED
 
 def add_view_history(history, book, limit=10):
-
-    # Gunakan book_id sebagai identitas buku
     book_id = book.get("book_id")
 
     if book_id is None:
@@ -77,11 +81,11 @@ def add_view_history(history, book, limit=10):
     }
 
     return add_activity(
-        history=history,
-        activity=activity,
-        key="book_id",
-        value=book_id,
-        limit=limit
+        history,
+        activity,
+        "book_id",
+        book_id,
+        limit
     )
 
 
@@ -90,4 +94,3 @@ def add_view_history(history, book, limit=10):
 def clear_activity(history):
     history.clear()
     return history
-    
