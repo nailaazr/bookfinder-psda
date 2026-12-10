@@ -8,6 +8,10 @@ from algorithms.autocomplete import (
     build_autocomplete_trie,
     get_autocomplete_suggestions,
 )
+from algorithms.activity import (
+    add_search_history,
+    add_view_history,
+)
 from services.book_enrichment import get_many, get_metadata
 from utils.components import (
     NA,
@@ -64,11 +68,6 @@ def close_book():
         del st.query_params["book"]
 
 
-def select_autocomplete(value):
-    st.session_state["f_query"] = value
-    st.session_state["page"] = 1
-
-
 def reset_filters():
     for key in [k for k in st.session_state if k.startswith("f_")]:
         del st.session_state[key]
@@ -99,6 +98,10 @@ def select_autocomplete(value):
     st.session_state["f_autocomplete_selected"] = True
     st.session_state["page"] = 1
 
+    add_search_history(
+        st.session_state["recent_searches"],
+        value
+    )
 
 def clear_autocomplete_selection():
     st.session_state["f_autocomplete_selected"] = False
