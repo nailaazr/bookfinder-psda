@@ -44,6 +44,22 @@ RATING_STEPS = {
 }
 
 
+# =========================================
+# PAGE ENTRY & SEARCH RESET
+# =========================================
+
+previous_page = st.session_state.get("_active_page")
+
+# Reset pencarian jika masuk Library dari halaman lain
+if previous_page not in (None, "library"):
+    st.session_state["f_query"] = ""
+    st.session_state["f_search_query"] = ""
+    st.session_state["f_autocomplete_selected"] = False
+    st.session_state["page"] = 1
+
+st.session_state["_active_page"] = "library"
+
+
 # =====================================================
 # SESSION STATE & NAVIGATION
 # =====================================================
