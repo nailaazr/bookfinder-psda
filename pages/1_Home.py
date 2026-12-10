@@ -10,6 +10,8 @@ from services.book_enrichment import get_many
 from utils.components import book_card_html, esc, fmt_rating, kpi_grid, page_header
 from utils.data_loader import load_books, load_records, split_genres
 
+st.session_state["_active_page"] = "home"
+
 try:
     from utils.data_loader import DATA_PATH
 except ImportError:  # jaga-jaga kalau variabelnya tidak ada di data_loader kamu
