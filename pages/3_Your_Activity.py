@@ -6,6 +6,7 @@ from utils.components import book_card_html, page_header
 from utils.data_loader import load_records
 from utils.theme import bookshelf_css
 
+st.session_state["_active_page"] = "activity"
 
 # =========================================
 # LOAD DATA & SESSION STATE
