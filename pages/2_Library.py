@@ -67,6 +67,8 @@ def close_book():
     if "book" in st.query_params:
         del st.query_params["book"]
 
+    st.session_state["_activity_last_viewed_id"] = None
+
 
 def reset_filters():
     for key in [k for k in st.session_state if k.startswith("f_")]:
@@ -107,12 +109,16 @@ def clear_autocomplete_selection():
     st.session_state["f_autocomplete_selected"] = False
 
 
-def submit_search():
-    st.session_state["f_search_query"] = (
-        st.session_state.get("f_query", "")
-    )
+def select_autocomplete(value):
+    st.session_state["f_query"] = value
+    st.session_state["f_search_query"] = value
     st.session_state["f_autocomplete_selected"] = True
     st.session_state["page"] = 1
+
+    add_search_history(
+        st.session_state["recent_searches"],
+        value
+    )
 
 
 # =====================================================
@@ -125,13 +131,25 @@ def show_details(book):
 
     # Tombol Back
     came_from_home = st.session_state.get("detail_origin") == "home"
+    came_from_activity = st.session_state.get("detail_origin") == "activity"
+    
+    if came_from_home:
+        back_label = "← Back to Home"
+    elif came_from_activity:
+        back_label = "← Back to Your Activity"
+    else:
+        back_label = "← Back to Library"
 
-    if st.button("← Back to Home" if came_from_home else "← Back to Library"):
+    if st.button(back_label):
         close_book()
 
         if came_from_home:
             st.session_state["detail_origin"] = "library"
             st.switch_page("pages/1_Home.py")
+
+        elif came_from_activity:
+            st.switch_page("pages/4_Your_Activity.py")
+
         else:
             st.rerun()
 
@@ -262,6 +280,15 @@ def get_autocomplete_index(records):
 
 records = load_records()
 
+if "recent_searches" not in st.session_state:
+    st.session_state["recent_searches"] = []
+
+if "recently_viewed" not in st.session_state:
+    st.session_state["recently_viewed"] = []
+
+if "_activity_last_viewed_id" not in st.session_state:
+    st.session_state["_activity_last_viewed_id"] = None
+
 by_id = {
     book["book_id"]: book
     for book in records
@@ -284,6 +311,16 @@ selected = st.query_params.get("book")
 
 if selected:
     if selected in by_id:
+
+        # Catat hanya saat membuka buku yang berbeda
+        if st.session_state["_activity_last_viewed_id"] != selected:
+            add_view_history(
+                st.session_state["recently_viewed"],
+                by_id[selected]
+            )
+
+            st.session_state["_activity_last_viewed_id"] = selected
+
         show_details(by_id[selected])
         st.stop()
 
