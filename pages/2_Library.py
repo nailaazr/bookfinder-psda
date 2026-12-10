@@ -105,19 +105,21 @@ def select_autocomplete(value):
         value
     )
 
+
 def clear_autocomplete_selection():
     st.session_state["f_autocomplete_selected"] = False
 
 
-def select_autocomplete(value):
-    st.session_state["f_query"] = value
-    st.session_state["f_search_query"] = value
+def submit_search():
+    query = st.session_state.get("f_query", "").strip()
+
+    st.session_state["f_search_query"] = query
     st.session_state["f_autocomplete_selected"] = True
     st.session_state["page"] = 1
 
     add_search_history(
         st.session_state["recent_searches"],
-        value
+        query
     )
 
 
