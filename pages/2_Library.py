@@ -150,7 +150,7 @@ def show_details(book):
             st.switch_page("pages/1_Home.py")
 
         elif came_from_activity:
-            st.switch_page("pages/4_Your_Activity.py")
+            st.switch_page("pages/3_Your_Activity.py")
 
         else:
             st.rerun()
