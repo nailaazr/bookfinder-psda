@@ -9,7 +9,7 @@ load_css()
 navigation = st.navigation([
     st.Page("pages/1_Home.py", title="Home"),
     st.Page("pages/2_Library.py", title="Library"),
-    st.Page("pages/3_About.py", title="About"),
-    st.Page("pages/4_Your_Activity.py", title="Your Activity"),
+    st.Page("pages/3_Your_Activity.py", title="Your Activity"),
+    st.Page("pages/4_About.py", title="About"),
 ])
 navigation.run()
